@@ -32,14 +32,12 @@
     const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
     const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-    const PALETTE = [
-        ["#c6ff3d", "#22d3ee"], ["#8b5cf6", "#ff4fd8"], ["#22d3ee", "#8b5cf6"], ["#ff8a3d", "#ff4fd8"],
-        ["#c6ff3d", "#8b5cf6"], ["#ff4fd8", "#ff8a3d"], ["#22d3ee", "#c6ff3d"], ["#a78bfa", "#22d3ee"],
-    ];
-    const CHART = ["#c6ff3d", "#22d3ee", "#8b5cf6", "#ff4fd8", "#ff8a3d", "#60a5fa", "#f472b6", "#34d399"];
+    // Solid colours only: no gradients anywhere in the UI.
+    const PALETTE = ["#d4ff3f", "#8b7bff", "#46c4e6", "#ff7b5c", "#f2c14e", "#e27ad6", "#5ad6a0", "#b6a8ff"];
+    const CHART = PALETTE;
     const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const colors = (id) => PALETTE[hash(id) % PALETTE.length];
-    const gradVars = (id) => { const [a, b] = colors(id); return `--card-grad:linear-gradient(135deg,${a},${b});--c1:${a}`; };
+    const colorFor = (id) => PALETTE[hash(id) % PALETTE.length];
+    const gradVars = (id) => `--av:${colorFor(id)}`;
     const avatar = (e, cls = "") => `<span class="avatar ${cls}" style="${gradVars(e.id)}">${esc(initials(e.name))}</span>`;
 
     const ICON = {
@@ -112,7 +110,7 @@
 
     function confetti(x = innerWidth / 2, y = innerHeight / 2) {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const cols = ["#c6ff3d", "#22d3ee", "#8b5cf6", "#ff4fd8", "#ff8a3d"];
+        const cols = PALETTE;
         for (let i = 0; i < 70; i++) {
             const p = document.createElement("i");
             p.className = "confetti";
@@ -271,11 +269,11 @@
         $("#deptBars").innerHTML = sorted.map((d) => `
             <div class="bar-row">
                 <span title="${esc(d.name)}">${esc(d.name)}</span>
-                <div class="bar-track"><div class="bar-fill" data-w="${(d.net / max) * 100}"></div></div>
+                <div class="bar-track"><div class="bar-fill" data-w="${(d.net / max) * 100}" style="background:${CHART[depts.indexOf(d) % CHART.length]}"></div></div>
                 <b>₹${compact(d.net)}</b>
             </div>`).join("");
         requestAnimationFrame(() => requestAnimationFrame(() =>
-            $$("#deptBars .bar-fill").forEach((b, i) => { b.style.width = b.dataset.w + "%"; b.style.backgroundPosition = `${i * 25}% 0`; })));
+            $$("#deptBars .bar-fill").forEach((b) => { b.style.width = b.dataset.w + "%"; })));
     }
 
     // ------------------------------------------------------------ employees
@@ -562,7 +560,7 @@
         } catch (err) {
             out.innerHTML = `
                 <div class="card glass not-found">
-                    <div class="big-code grad">404</div>
+                    <div class="big-code">404</div>
                     <h3>No employee with ID “${esc(id.toUpperCase())}”</h3>
                     <p class="muted">IDs are case-insensitive. Check the spelling, or add this person.</p>
                     <button class="btn primary sm" data-go="add">+ Add employee</button>
@@ -572,8 +570,8 @@
 
     function breakdownBars(p) {
         const rows = [
-            ["Basic", p.basic, "var(--violet)"], ["HRA", p.hra, "var(--cyan)"], ["DA", p.da, "var(--cyan)"], ["TA", p.ta, "var(--cyan)"],
-            ["Provident Fund", -p.pf, "var(--pink)"], [`Income tax (${Math.round(p.taxRate * 100)}%)`, -p.tax, "var(--pink)"],
+            ["Basic", p.basic, "var(--iris)"], ["HRA", p.hra, "var(--sky)"], ["DA", p.da, "var(--sky)"], ["TA", p.ta, "var(--sky)"],
+            ["Provident Fund", -p.pf, "var(--coral)"], [`Income tax (${Math.round(p.taxRate * 100)}%)`, -p.tax, "var(--coral)"],
         ];
         const max = p.gross || 1;
         setTimeout(() => $$(".bd-fill").forEach((b) => (b.style.width = b.dataset.w + "%")), 60);
@@ -750,7 +748,7 @@
     }
 
     function bindTilt(root = document) {
-        if (matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
+        return; // 3D tilt is off in the flat design; CSS handles a small hover lift.
         $$(".tilt", root).forEach((el) => {
             if (el.dataset.tilt) return;
             el.dataset.tilt = "1";
