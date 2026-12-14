@@ -1,64 +1,104 @@
-# Employee Salary Management System
+# PAYROLL//OS — Employee Management System
 
-A small Java Swing desktop application with no external libraries or build tool. Sources use Java 8-compatible APIs; JDK 17 or later is recommended.
+An application to maintain employee details and calculate salaries.
 
-## Run in IntelliJ IDEA
+- **Backend:** Core Java only (JDK `com.sun.net.httpserver`). No frameworks, no external libraries, no build tool.
+- **Frontend:** HTML + CSS, with a small vanilla JavaScript file that calls the Java REST API.
+- **Storage:** `employees.csv` in the folder you run the server from.
 
-1. Open this project folder.
-2. Under **File > Project Structure > Project**, select a JDK (17 is fine). Download a JDK there if needed.
-3. Right-click `src` and select **Mark Directory as > Sources Root** if it is not already marked.
-4. Open `src/ems/ui/MainFrame.java` and run its `main` method using the green arrow.
-5. Set the run configuration's **Working directory** to this project folder so the same data file is used each time.
+| Requirement | Where |
+| --- | --- |
+| Add employee information | **Add Employee** page → `POST /api/employees` (edit and delete are also supported) |
+| Calculate basic salary and allowances | `SalaryCalculator` → HRA, DA, TA, gross. A live breakdown appears as you type |
+| Calculate deductions | `SalaryCalculator` → PF and income tax |
+| Generate salary slips | **Salary Slip** page: choose a month, then print or save as PDF, or download a `.txt` copy |
+| Search employee records by ID | **Search by ID** page, the `Ctrl+K` quick finder, `GET /api/employees/{id}` |
 
-The original console app is still available by running `src/ems/Main.java`. The console version keeps employees in memory only and does not use the UI's CSV file.
+## Run it
 
-## Features
+You need JDK 11 or later (the project was tested on JDK 26). From the project folder, in PowerShell:
 
-- Add employees with required-field, duplicate-ID and positive finite salary checks.
-- View employees in a read-only table; click column headings to sort.
-- Search by ID, ignoring case and surrounding spaces.
-- Generate a salary slip, export it as UTF-8 `.txt`, or print through the system print dialog.
-- Automatically load and save employees in `employees.csv` in the working directory. The window footer shows the full path.
+```powershell
+New-Item -ItemType Directory -Force build
+```
 
-Only one application instance should edit the data file at a time. Back up the file before editing it manually. A malformed CSV file produces an error and disables adding employees for that session, rather than overwriting existing data. CSV fields support commas and escaped quotes, but not embedded newlines.
+```powershell
+javac -encoding UTF-8 -d build src\ems\*.java src\ems\web\*.java src\ems\ui\*.java tests\ems\*.java
+```
+
+```powershell
+java -cp build ems.Main
+```
+
+Then open **http://localhost:8080**. If the payroll is empty, click **Load sample team** to add 12 sample employees. To use a different port, run `java -cp build ems.Main 9090`. Press `Ctrl+C` to stop the server.
+
+Start the server from the project folder, because it serves the `frontend` folder by a relative path.
+
+## Frontend highlights
+
+- An animated dark background with a glow that follows the cursor, plus a light theme toggle that is remembered.
+- A dashboard with animated counters, a department donut chart, payroll bars, top earners, tax bands and a scrolling ticker.
+- Employees shown as cards or as a sortable table, with filters and CSV export.
+- The add/edit form uses floating labels, a salary slider and a live breakdown calculated by the Java backend, and shows confetti when you save.
+- Search by ID shows a profile card and a pay breakdown, or a 404 screen when nothing matches.
+- A print-ready A4 salary slip with net pay in words (Indian numbering), a slip number, a stamp and a signature.
+- `Ctrl+K` (or `/`) opens a quick finder for employees and commands.
+- The layout adapts to phones with a bottom navigation bar, and animations are reduced when the system asks for reduced motion.
+
+## REST API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Server status and data file location |
+| GET | `/api/config` | Salary rates and tax slabs |
+| GET | `/api/employees?q=text` | List employees, or filter them, with computed pay |
+| POST | `/api/employees` | Add an employee `{id, name, department, designation, basicSalary}` |
+| GET / PUT / DELETE | `/api/employees/{id}` | Read, update or delete one employee (ID is case-insensitive) |
+| POST | `/api/calculate` | Breakdown for `{basicSalary}` |
+| GET | `/api/slip/{id}?month=YYYY-MM` | Salary slip data |
+| GET | `/api/stats` | Dashboard analytics |
+| POST | `/api/demo` | Add the sample team (skips IDs that already exist) |
+
+## Project layout
+
+```text
+src/ems/            Employee, SalaryCalculator, SalarySlip, EmployeeService, CsvStorage, Main
+src/ems/web/        WebServer (HTTP + routing), EmployeeStore (thread-safe, save-first), Json, NumberWords
+src/ems/ui/         Optional Swing desktop client (run ems.ui.MainFrame)
+frontend/           index.html, css/styles.css, js/app.js
+tests/ems/          StorageTest, UiSmokeTest, ApiTest (plain Java, no JUnit)
+```
 
 ## Demonstration salary rules
 
-All values are monthly and in the same currency unit. Rates are project examples, **not real statutory tax or PF rules**.
+All values are monthly, in rupees. These rates are project examples, **not real statutory tax or PF rules**.
 
-- HRA: 20%, DA: 10%, TA: 5% of basic salary.
-- Gross salary = basic + allowances.
-- PF: 12% of basic salary.
-- Demonstration tax: 0% of gross up to 25,000; 5% of the **entire gross** above 25,000 through 50,000; 10% of the **entire gross** above 50,000. This is not progressive taxation.
-- Net salary = gross - PF - tax.
+- HRA 20%, DA 10% and TA 5% of basic salary.
+- Gross = basic + allowances.
+- PF = 12% of basic salary.
+- Tax = 0% of gross up to ₹25,000, 5% of the **entire gross** up to ₹50,000, and 10% of the **entire gross** above that. This is not progressive taxation.
+- Net = gross − PF − tax.
 
-For basic salary 40,000: gross = 54,000, PF = 4,800, tax = 5,400, net = 43,800.
+Example, with a basic salary of ₹40,000: gross = 54,000, PF = 4,800, tax = 5,400, net = **43,800**.
 
-The existing calculator uses `double` with two-decimal display formatting. It is suitable for this learning project, not production financial accounting.
+## Tests
 
-## Compile and test from a terminal with a JDK on PATH
+After compiling, run:
 
-From this project folder:
-
-```text
-
-Run it from the aana folder, because the Java server looks for the frontend in a relative frontend folder.
-
-1. Open PowerShell and enter the project folder:
-
-cd E:\College\anna\aana
-
-1. Compile the Java sources (you only need to do this after source changes, or if build has no compiled classes):
-
-New-Item -ItemType Directory -Force build
-javac -encoding UTF-8 -d build src\ems\*.java src\ems\ui\*.java tests\ems\*.java
-
-1. Start the web server:
-
-java -cp build ems.Main
-
-Keep that window open, then visit http://localhost:8080 in your browser. The HTML frontend is served by the Java server; ems.ui.MainFrame is a separate desktop app and isn't needed. Press
-Ctrl+C in PowerShell to stop the server. If it is already running on port 8080, just open the URL rather than starting another copy.
+```powershell
+java -cp build ems.StorageTest
 ```
 
-The tests are plain Java programs, with no JUnit dependency. They cover CSV persistence and error handling, salary calculation, and headless Swing panel interactions. Native window appearance and printer/file-picker dialogs should also be checked manually in IntelliJ.
+```powershell
+java "-Djava.awt.headless=true" -cp build ems.UiSmokeTest
+```
+
+```powershell
+java -cp build ems.ApiTest
+```
+
+`ApiTest` starts a real server on a random port with a temporary CSV file. It covers create, read, update, delete, validation, duplicate IDs, malformed JSON, slips, stats and path-traversal protection.
+
+## Data file notes
+
+Every change is written to `employees.csv` before it is applied in memory, using a temporary file followed by an atomic rename. If the file is malformed, the server starts in read-only mode instead of overwriting it, and the sidebar shows **Read-only data**. Run only one server or desktop app against the same file at a time.

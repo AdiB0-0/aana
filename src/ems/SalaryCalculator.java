@@ -15,6 +15,23 @@ public class SalaryCalculator {
     private static final double SLAB_2_RATE = 0.05;
     private static final double SLAB_3_RATE = 0.10;
 
+    public static double hraRate() { return HRA_RATE; }
+    public static double daRate() { return DA_RATE; }
+    public static double taRate() { return TA_RATE; }
+    public static double pfRate() { return PF_RATE; }
+    public static double slab1Limit() { return SLAB_1_LIMIT; }
+    public static double slab2Limit() { return SLAB_2_LIMIT; }
+    public static double slab2Rate() { return SLAB_2_RATE; }
+    public static double slab3Rate() { return SLAB_3_RATE; }
+
+    /** Returns the demonstration tax rate applied to the whole gross amount. */
+    public static double taxRateFor(double gross) {
+        if (gross <= SLAB_1_LIMIT) {
+            return 0;
+        }
+        return gross <= SLAB_2_LIMIT ? SLAB_2_RATE : SLAB_3_RATE;
+    }
+
     public SalarySlip generateSlip(Employee employee) {
         double basic = employee.getBasicSalary();
 
@@ -30,12 +47,6 @@ public class SalaryCalculator {
     }
 
     private double calculateTax(double gross) {
-        if (gross <= SLAB_1_LIMIT) {
-            return 0;
-        } else if (gross <= SLAB_2_LIMIT) {
-            return gross * SLAB_2_RATE;
-        } else {
-            return gross * SLAB_3_RATE;
-        }
+        return gross * taxRateFor(gross);
     }
 }

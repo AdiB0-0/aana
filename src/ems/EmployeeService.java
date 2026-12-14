@@ -20,11 +20,23 @@ public class EmployeeService {
 
     /** Returns the employee, or null if not found. */
     public Employee findById(String id) {
+        if (id == null) {
+            return null;
+        }
         return employees.get(normalize(id));
     }
 
     public List<Employee> getAllEmployees() {
         return new ArrayList<Employee>(employees.values());
+    }
+
+    /** Removes and returns the employee, or null if not found. */
+    public Employee removeById(String id) {
+        return id == null ? null : employees.remove(normalize(id));
+    }
+
+    public int size() {
+        return employees.size();
     }
 
     private String normalize(String id) {
