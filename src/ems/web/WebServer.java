@@ -100,9 +100,9 @@ public class WebServer {
         web.start();
 
         System.out.println();
-        System.out.println("  ╭──────────────────────────────────────────────╮");
-        System.out.println("  │   PAYROLL//OS  ·  Employee Management System  │");
-        System.out.println("  ╰──────────────────────────────────────────────╯");
+        System.out.println("  +----------------------------------------+");
+        System.out.println("  |   aana  -  Employee Management System  |");
+        System.out.println("  +----------------------------------------+");
         System.out.println("  Dashboard : http://localhost:" + web.getPort());
         System.out.println("  Data file : " + store.getDataFile());
         System.out.println("  Employees : " + store.all().size());

@@ -1,5 +1,5 @@
 /* =====================================================================
-   PAYROLL//OS — frontend logic (vanilla JS, talks to the Java REST API)
+   aana — frontend logic (vanilla JS, talks to the Java REST API)
    ===================================================================== */
 (() => {
     "use strict";
@@ -160,7 +160,7 @@
         const section = $(`#view-${view}`);
         section.style.animation = "none"; void section.offsetWidth; section.style.animation = "";
         $("#pageTitle").textContent = section.dataset.title;
-        document.title = `${section.dataset.title} · PAYROLL//OS`;
+        document.title = `${section.dataset.title} · aana`;
         $$(".nav-item, .mobile-nav a").forEach((a) => a.classList.toggle("active", a.dataset.nav === view));
         moveGlider();
         scrollTo({ top: 0, behavior: "smooth" });
@@ -610,8 +610,8 @@
             <article class="slip" id="slipDoc">
                 <header class="slip-head">
                     <div class="slip-brand">
-                        <span class="brand-mark"><svg viewBox="0 0 64 64"><path d="M18 46V18h16a11 11 0 0 1 0 22H26"/></svg></span>
-                        <div><h2>PAYROLL//OS</h2><p>Employee Management System</p></div>
+                        <span class="brand-mark"><svg viewBox="0 0 64 64"><circle cx="29" cy="35" r="11"/><path d="M40 22v24"/></svg></span>
+                        <div><h2>aana<span style="color:#c6ff3d">.</span></h2><p>Employee Management System</p></div>
                     </div>
                     <div class="slip-meta">
                         <p class="slip-title">Salary Slip</p>

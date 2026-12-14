@@ -1,5 +1,5 @@
 /* =====================================================================
-   PAYROLL//OS — Employee Management System
+   aana — Employee Management System
    Pure CSS. Dark aurora glass by default, light "paper" theme on toggle.
    ===================================================================== */
 
@@ -178,7 +178,7 @@ button, input, select { font: inherit; color: inherit; }
     box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.08), 0 10px 30px -10px var(--lime);
 }
 .brand-mark svg { width: 26px; height: 26px; stroke: #c6ff3d; stroke-width: 6; }
-.brand-text { font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+.brand-text { font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: -0.04em; line-height: 1; }
 .brand-text em { font-style: normal; color: var(--lime); }
 
 .nav { position: relative; display: flex; flex-direction: column; gap: 4px; }

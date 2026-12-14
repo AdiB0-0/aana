@@ -1,4 +1,4 @@
-# PAYROLL//OS — Employee Management System
+# aana — Employee Management System
 
 An application to maintain employee details and calculate salaries.
 
