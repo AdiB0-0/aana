@@ -52,8 +52,10 @@
 
     // ------------------------------------------------------------ API
 
+    const API_BASE = (window.AANA_API || "").replace(/\/+$/, "");
+
     async function api(path, opts = {}) {
-        const res = await fetch(path, {
+        const res = await fetch(API_BASE + path, {
             method: opts.method || "GET",
             headers: opts.body ? { "Content-Type": "application/json" } : undefined,
             body: opts.body ? JSON.stringify(opts.body) : undefined,
@@ -871,7 +873,7 @@
         setInterval(tickClock, 1000);
         bindTilt();
         if (!(await checkHealth())) {
-            toast("Can't reach the Java server. Start it with: java -cp build ems.Main", "err");
+            toast(API_BASE ? "Server is waking up (free tier can take ~1 min). Refresh shortly." : "Can't reach the Java server. Start it with: java -cp build ems.Main", "err");
             route();
             return;
         }

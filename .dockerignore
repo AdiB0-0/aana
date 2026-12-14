@@ -1,0 +1,6 @@
+.git
+.claude
+build
+tests
+employees.csv
+*.md
