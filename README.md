@@ -1,6 +1,6 @@
 # aana — Employee Management System
 
-An application to maintain employee details and calculate salaries.
+An application to maintain employee details  salary slips provide documents and calculate salaries.
 
 - **Backend:** Core Java only (JDK `com.sun.net.httpserver`). No frameworks, no external libraries, no build tool.
 - **Frontend:** HTML + CSS, with a small vanilla JavaScript file that calls the Java REST API.
@@ -36,9 +36,11 @@ Start the server from the project folder, because it serves the `frontend` folde
 
 ## Frontend highlights
 
-- An animated dark background with a glow that follows the cursor, plus a light theme toggle that is remembered.
-- A dashboard with animated counters, a department donut chart, payroll bars, top earners, tax bands and a scrolling ticker.
-- Employees shown as cards or as a sortable table, with filters and CSV export.
+-An animated dark background with cursor-following glow effects and a persistent light/dark theme toggle.
+
+-An interactive dashboard featuring animated statistics, department donut charts, payroll bars, top earner rankings, tax bands and a scrolling ticker.
+
+-Employee management with card and sortable table views, advanced filters and CSV export functionality.
 - The add/edit form uses floating labels, a salary slider and a live breakdown calculated by the Java backend, and shows confetti when you save.
 - Search by ID shows a profile card and a pay breakdown, or a 404 screen when nothing matches.
 - A print-ready A4 salary slip with net pay in words (Indian numbering), a slip number, a stamp and a signature.
