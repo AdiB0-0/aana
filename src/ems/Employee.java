@@ -6,7 +6,7 @@ public class Employee {
     private String department;
     private String designation;
     private double basicSalary;
-
+// this is the comment
     public Employee(String id, String name, String department, String designation, double basicSalary) {
         this.id = id;
         this.name = name;
